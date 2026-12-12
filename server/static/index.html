@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VisionLab: check an image dataset before you train on it</title>
+<meta name="description" content="Upload a folder of labelled images and VisionLab checks quality, duplicates and sizes, then recommends how to prepare it for a CNN.">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">VisionLab</span></div>
+    <p class="tagline">Check an image dataset before you train on it.</p>
+    <div class="server-note" id="server-note" aria-live="polite"></div>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="rail" aria-label="Steps">
+    <ol id="steps">
+      <li data-step="dataset"><a href="#dataset">Dataset</a></li>
+      <li data-step="settings"><a href="#settings">Settings</a></li>
+      <li data-step="run"><a href="#run">Live run</a></li>
+      <li data-step="results"><a href="#results">Results</a></li>
+      <li data-step="prep"><a href="#prep">Preprocess</a></li>
+      <li data-step="downloads"><a href="#downloads">Download</a></li>
+    </ol>
+  </nav>
+
+  <main id="main">
+    <section class="panel" id="dataset" aria-labelledby="h-dataset">
+      <h2 id="h-dataset">1. Add your dataset</h2>
+      <p class="lede">Put each class of images in its own folder (for example <code>cats</code> and <code>dogs</code>), compress the parent folder into a ZIP, and add it here. Your original images are never changed.</p>
+      <pre class="tree" aria-label="Example folder layout">my_dataset.zip
+  cats/   photo1.jpg  photo2.jpg ...
+  dogs/   photo1.jpg  photo2.jpg ...</pre>
+      <div class="tabs" role="tablist" aria-label="How to add the dataset">
+        <button role="tab" aria-selected="true" aria-controls="tab-upload" id="t-upload" class="tab on">Upload a ZIP</button>
+        <button role="tab" aria-selected="false" aria-controls="tab-url" id="t-url" class="tab">Import from a link</button>
+      </div>
+      <div id="tab-upload" role="tabpanel" aria-labelledby="t-upload">
+        <label class="drop" id="drop" tabindex="0">
+          <input type="file" id="file" accept=".zip,application/zip" hidden>
+          <span class="drop-title">Drop a ZIP file here, or choose one</span>
+          <span class="drop-sub" id="limits-text"></span>
+        </label>
+      </div>
+      <div id="tab-url" role="tabpanel" aria-labelledby="t-url" hidden>
+        <form class="url-form" id="url-form">
+          <label for="url-input">Direct link to a ZIP file</label>
+          <div class="row"><input id="url-input" type="url" placeholder="https://example.com/my_dataset.zip" required>
+          <button class="btn primary" type="submit">Import</button></div>
+          <p class="hint">The link must be public and download the ZIP directly. Dropbox, GitHub and small Google Drive share links are converted automatically. Kaggle pages need a login, so download the ZIP there first and upload it.</p>
+        </form>
+      </div>
+      <div id="ingest" class="ingest" hidden aria-live="polite"></div>
+      <div id="dataset-summary" hidden></div>
+    </section>
+
+    <section class="panel" id="settings" aria-labelledby="h-settings" hidden>
+      <h2 id="h-settings">2. Choose what to check</h2>
+      <label for="request">Tell the AI assistant what you want to know</label>
+      <div class="presets" id="presets"></div>
+      <textarea id="request" rows="4" maxlength="2000"></textarea>
+      <div class="grid2">
+        <div>
+          <label for="size">Image size your model will use</label>
+          <select id="size"></select>
+          <p class="hint">Used for the resize recommendation. Pixels per side.</p>
+        </div>
+        <fieldset class="llm">
+          <legend>AI assistant</legend>
+          <label class="check"><input type="checkbox" id="use-gemini"> Use Google Gemini to plan the analysis and write the summary</label>
+          <div id="gemini-extra" hidden>
+            <p class="hint" id="gemini-hint"></p>
+            <label for="gkey">Your Gemini API key (optional)</label>
+            <input id="gkey" type="password" autocomplete="off" spellcheck="false" placeholder="Used for this run only, never stored">
+          </div>
+          <p class="hint">Without Gemini, the same agent and tools run; the request is read by keywords and the summary is computed from the measurements.</p>
+        </fieldset>
+      </div>
+      <details class="adv"><summary>Advanced thresholds</summary>
+        <div class="grid3">
+          <div><label for="qmode">Quality flags</label>
+            <select id="qmode"><option value="relative">Relative to this dataset (recommended)</option><option value="absolute">Fixed thresholds</option></select></div>
+          <div><label for="z">Outlier strictness (z-score)</label><input id="z" type="number" min="1" max="10" step="0.5" value="3"></div>
+          <div><label for="ham">Near-duplicate distance (0 to 16)</label><input id="ham" type="number" min="0" max="16" step="1" value="5"></div>
+        </div>
+      </details>
+      <div class="actions"><button class="btn primary" id="start" type="button">Start analysis</button><span class="hint" id="start-hint"></span></div>
+    </section>
+
+    <section class="panel" id="run" aria-labelledby="h-run" hidden>
+      <h2 id="h-run">3. Live run</h2>
+      <div id="run-panel"></div>
+    </section>
+
+    <section class="panel" id="results" aria-labelledby="h-results" hidden>
+      <h2 id="h-results">4. Results</h2>
+      <div id="results-body"></div>
+    </section>
+
+    <section class="panel" id="prep" aria-labelledby="h-prep" hidden>
+      <h2 id="h-prep">5. Prepare the images</h2>
+      <p class="lede">Choose what to apply. Nothing runs until you press the button, and your originals stay untouched. Operations marked recommended come from the measurements above.</p>
+      <div id="prep-form"></div>
+      <div id="prep-run"></div>
+      <div id="prep-result"></div>
+    </section>
+
+    <section class="panel" id="downloads" aria-labelledby="h-dl" hidden>
+      <h2 id="h-dl">6. Download</h2>
+      <div id="dl-body"></div>
+    </section>
+  </main>
+</div>
+<footer class="foot">VisionLab measures image files. It does not train a model or check that labels are correct. Uploaded data is deleted automatically after a period of inactivity.</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

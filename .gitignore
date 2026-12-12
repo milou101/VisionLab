@@ -1,0 +1,33 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+*.zip
+reports/*
+!reports/.gitkeep
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python environments
+.venv/
+venv/
+env/
+
+# Credentials
+*.pem
+*.key
+
+# Local datasets and temporary files
+datasets/
+uploads/
+temp/
+tmp/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Test cache
+.pytest_cache/

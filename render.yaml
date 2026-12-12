@@ -1,0 +1,29 @@
+# Render "Blueprint": New + > Blueprint > pick this repository. Deploys the Dockerfile on the free plan.
+# Free-plan limits (512 MB RAM, a fraction of a CPU, sleeps when idle, wiped disk) are why the caps below
+# are conservative. Raise them on a bigger host.
+services:
+  - type: web
+    name: visionlab
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: GOOGLE_API_KEY        # optional: enables a shared Gemini key (visitors can also bring their own)
+        sync: false
+      - key: VISIONLAB_MAX_UPLOAD_MB
+        value: "150"
+      - key: VISIONLAB_MAX_UNCOMPRESSED_MB
+        value: "500"
+      - key: VISIONLAB_MAX_FILES
+        value: "5000"
+      - key: VISIONLAB_SCAN_THREADS
+        value: "2"
+      - key: VISIONLAB_INFLIGHT_PIXELS
+        value: "16000000"
+      - key: VISIONLAB_MAX_PIXELS
+        value: "8000000"
+      - key: VISIONLAB_TTL_MINUTES
+        value: "60"
+      - key: VISIONLAB_MAX_QUEUE
+        value: "10"

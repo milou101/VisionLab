@@ -1,0 +1,17 @@
+# Phase 1 (computer vision core)
+opencv-python-headless
+numpy
+pillow
+pydantic>=2
+matplotlib
+pytest
+markdown
+# Phases 3-4 (agent) - added later
+langchain-core
+langgraph
+langchain-google-genai
+
+# Web application (only needed to run server/ or its tests; see requirements-server.txt)
+# fastapi
+# uvicorn
+# httpx
